@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>idk</title>
+</head>
+<body style="text-align: center; margin-top: 20%; background-color: rgb(161, 219, 255);">
+    <h1>Tu es un super ami. Tu me plais. Veux-tu être mon boyfriend?</h1>
+    <div id="status" style="margin-bottom: 1rem; font-weight: bold;"></div>
+    <button id="yesBtn" onclick="sendResponse('Yes')">Oui</button>
+    <button id="noBtn" onclick="sendResponse('No')">Non, parce que you suck and i hate you</button>
+
+    <div style="margin-top: 2rem; padding: 1.5rem; max-width: 600px; margin-left: auto; margin-right: auto; background-color: rgba(255, 255, 255, 0.8); border-radius: 10px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); line-height: 1.6; color: #333;">
+        <p>I have a giant pile assignments projects and chores i should be doing but i did this instead for some reason i dont even code this took so long to figure out and im probably going to regret this the second i send you the link</p>
+    </div>
+
+    <script>
+        function storeAnswer(answer) {
+            var key = 'idk_answers';
+            var list = [];
+            try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { list = []; }
+            list.unshift({ answer: answer, time: (new Date()).toISOString() });
+            localStorage.setItem(key, JSON.stringify(list.slice(0, 50)));
+        }
+
+        function sendResponse(answer) {
+            var buttons = document.querySelectorAll('button');
+            buttons.forEach(function(b){ b.disabled = true; });
+            var statusEl = document.getElementById('status');
+            statusEl.textContent = 'Sending response...';
+
+            storeAnswer(answer);
+            statusEl.textContent = 'Response sent.';
+            buttons.forEach(function(b){ b.disabled = false; });
+        }
+    </script>
+</body>
+</html>

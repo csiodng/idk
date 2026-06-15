@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inbox</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin: 2rem; }
+        .card { display: inline-block; text-align: left; border: 1px solid #ccc; border-radius: 10px; padding: 1rem 1.5rem; max-width: 540px; width: 100%; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        input[type=password] { width: 100%; padding: 0.8rem; margin: 0.5rem 0; border-radius: 6px; border: 1px solid #bbb; }
+        button { padding: 0.8rem 1.2rem; border-radius: 6px; border: none; background: #0077ff; color: white; cursor: pointer; }
+        button:hover { opacity: 0.95; }
+        .item { padding: 0.75rem; border-bottom: 1px solid #eee; }
+        .item:last-child { border-bottom: none; }
+        .timestamp { display: block; margin-top: 0.35rem; color: #666; font-size: 0.9rem; }
+        .hidden { display: none; }
+        .error { color: #c00; margin-top: 0.5rem; }
+        a { color: #0077ff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Answer Inbox</h1>
+        <p>This page shows the answers stored locally when either button is clicked.</p>
+
+        <div id="auth-section">
+            <form id="login-form">
+                <label for="password">Password:</label>
+                <input type="password" id="password" placeholder="Enter your inbox password" autocomplete="off">
+                <button type="submit">Open Inbox</button>
+            </form>
+            <div id="auth-error" class="error"></div>
+        </div>
+
+        <div id="inbox-section" class="hidden">
+            <button id="clear-btn" style="margin-bottom: 1rem;">Clear inbox</button>
+            <div id="items"></div>
+        </div>
+
+        <p style="margin-top: 1rem;"><a href="idk.html">Back to main page</a></p>
+    </div>
+
+    <script>
+        var INBOX_PASSWORD = 'flowerfree849';
+        var STORAGE_KEY = 'idk_answers';
+
+        function formatTime(iso) {
+            var d = new Date(iso);
+            return d.toLocaleString();
+        }
+
+        function renderItems() {
+            var itemsEl = document.getElementById('items');
+            var stored = localStorage.getItem(STORAGE_KEY);
+            var list = [];
+            try { list = JSON.parse(stored || '[]'); } catch (e) { list = []; }
+            if (!list.length) {
+                itemsEl.innerHTML = '<p>No answers have been stored yet.</p>';
+                return;
+            }
+            itemsEl.innerHTML = list.map(function(item) {
+                return '<div class="item"><strong>' + item.answer + '</strong>' +
+                    '<span class="timestamp">' + formatTime(item.time) + '</span></div>';
+            }).join('');
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            var password = document.getElementById('password').value;
+            var errorEl = document.getElementById('auth-error');
+            if (password === INBOX_PASSWORD) {
+                errorEl.textContent = '';
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('inbox-section').classList.remove('hidden');
+                renderItems();
+            } else {
+                errorEl.textContent = 'Incorrect password.';
+            }
+        });
+
+        document.getElementById('clear-btn').addEventListener('click', function() {
+            if (confirm('Clear all stored answers?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderItems();
+            }
+        });
+    </script>
+</body>
+</html>
